@@ -15,7 +15,7 @@ permissions:
 jobs:
   Check-PR-Labels:
     if: github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     outputs:
       RELEASE_TYPE: ${{ steps.set_labels.outputs.RELEASE_TYPE }}
       V1: ${{ steps.set_labels.outputs.V1 }}
@@ -90,9 +90,9 @@ jobs:
   Draft-Release-V1:
     needs: ['Check-PR-Labels']
     if: needs.Check-PR-Labels.outputs.V1 == 'true'
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
       - name: Zip SDK Directory
@@ -114,9 +114,9 @@ jobs:
   Draft-Release-V2:
     needs: ['Check-PR-Labels']
     if: needs.Check-PR-Labels.outputs.V2 == 'true'
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
       - name: Zip SDK Directory
@@ -138,9 +138,9 @@ jobs:
   Draft-Release-DI:
     needs: ['Check-PR-Labels']
     if: needs.Check-PR-Labels.outputs.DIRECTORYINSIGHTS == 'true'
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
       - name: Zip SDK Directory
@@ -171,7 +171,7 @@ jobs:
        needs.Draft-Release-V2.result == 'success' ||
        needs.Draft-Release-DI.result == 'success')
     environment: PublishToPSGallery
-    runs-on: ubuntu-latest
+    runs-on: arc-linux-lite-arm64
     steps:
       - name: Manual Approval for Release
         run: echo "Awaiting approval from required reviewers before continuing to publish."
@@ -183,7 +183,7 @@ jobs:
   Deploy-V1:
     needs: [Draft-Release-V1, Manual-Approval-Release]
     if: always() && needs.Draft-Release-V1.result == 'success' && needs.Manual-Approval-Release.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: arc-linux
     steps:
       - name: Download SDK Artifact
         env:
@@ -212,7 +212,7 @@ jobs:
   Deploy-V2:
     needs: [Draft-Release-V2, Manual-Approval-Release]
     if: always() && needs.Draft-Release-V2.result == 'success' && needs.Manual-Approval-Release.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: arc-linux
     steps:
       - name: Download SDK Artifact
         env:
@@ -241,7 +241,7 @@ jobs:
   Deploy-DI:
     needs: [Draft-Release-DI, Manual-Approval-Release]
     if: always() && needs.Draft-Release-DI.result == 'success' && needs.Manual-Approval-Release.result == 'success'
-    runs-on: ubuntu-latest
+    runs-on: arc-linux
     steps:
       - name: Download SDK Artifact
         env:
